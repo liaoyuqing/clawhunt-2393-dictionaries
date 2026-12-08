@@ -1,8 +1,8 @@
-"""从 data/dictionaries.yaml 生成 dist/ 下的 xlsx、md、json。
+"""从 data/dictionaries.yaml 生成 artifacts/ 下的 xlsx、md、json。
 
 用法：
-  python scripts/build_dictionaries.py           # 生成/覆盖 dist/
-  python scripts/build_dictionaries.py --check   # 生成到临时目录，只与 dist/ 比对，不改产物
+  python scripts/build_dictionaries.py           # 生成/覆盖 artifacts/
+  python scripts/build_dictionaries.py --check   # 生成到临时目录，只与 artifacts/ 比对，不改产物
 
 退出码：0 成功；1 生成或比对失败；2 参数错误（argparse）。
 """
@@ -46,12 +46,12 @@ def _check(dist_dir: Path) -> int:
             print("[IDENTICAL] dictionaries.json  与数据源渲染结果一致")
 
     if problems:
-        print("\n[DRIFT] dist/ 不是数据源的最新产物：")
+        print("\n[DRIFT] artifacts/ 不是数据源的最新产物：")
         for problem in problems:
             print(f"  - {problem}")
         print("处理：python scripts/build_dictionaries.py 重新生成后提交。")
         return 1
-    print("\nRESULT: PASS（dist/ 与数据源一致，可复现）")
+    print("\nRESULT: PASS（artifacts/ 与数据源一致，可复现）")
     return 0
 
 
@@ -59,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="生成预算分档 / 时间窗口字典（xlsx + md + json）")
     parser.add_argument("--source", default=str(dl.SOURCE_PATH), help="数据源 YAML 路径")
     parser.add_argument("--dist", default=str(dl.DIST_DIR), help="产物输出目录")
-    parser.add_argument("--check", action="store_true", help="只校验 dist/ 是否为数据源的最新产物")
+    parser.add_argument("--check", action="store_true", help="只校验 artifacts/ 是否为数据源的最新产物")
     args = parser.parse_args(argv)
 
     dist_dir = Path(args.dist)

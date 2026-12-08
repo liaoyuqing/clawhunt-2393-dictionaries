@@ -82,18 +82,18 @@ def test_dropdown_options_are_sorted_and_unique(src: dict) -> None:
 
 
 def test_rebuild_reproduces_committed_artifacts(project_root, tmp_path) -> None:
-    """可复现性：从数据源重新生成到临时目录，与仓库里的 dist/ 逐单元格一致。"""
+    """可复现性：从数据源重新生成到临时目录，与仓库里的 artifacts/ 逐单元格一致。"""
     written = dl.build(project_root / "data" / "dictionaries.yaml", tmp_path)
     assert len(written) == 5
     fresh = dl.artifacts(tmp_path)
-    committed = dl.artifacts(project_root / "dist")
+    committed = dl.artifacts(project_root / "artifacts")
     for name in ("budget_tiers.md", "budget_tiers.xlsx", "time_windows.md", "time_windows.xlsx"):
         assert dl.diff_tables(fresh[name], committed[name]) == [], name
     assert fresh["dictionaries.json"] == committed["dictionaries.json"]
 
 
 def test_validator_reports_pass_on_shipped_tree(project_root) -> None:
-    results = run(project_root / "data" / "dictionaries.yaml", project_root / "dist")
+    results = run(project_root / "data" / "dictionaries.yaml", project_root / "artifacts")
     failed = [item for item in results if not item["ok"]]
     assert failed == []
     assert len(results) == 20

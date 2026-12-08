@@ -83,7 +83,7 @@ tests/test_source.py::test_sort_orders_are_strictly_increasing PASSED    [ 97%]
 tests/test_source.py::test_names_and_display_text_are_unique PASSED      [ 98%]
 tests/test_source.py::test_budget_tiers_store_no_amounts PASSED          [100%]
 
-============================= 72 passed in 1.12s ==============================
+============================= 72 passed in 1.16s ==============================
 
 # command: python -m pytest -v
 # exit_code: 0

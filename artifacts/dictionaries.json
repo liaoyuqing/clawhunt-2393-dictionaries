@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0.0",
+  "status": "初稿 · Stage i 蓝图与命名",
+  "currency_unit": "cent",
+  "currency_note": "1 元 = 100 分；1 万元 = 1000000 分",
+  "display_unit": "wan",
+  "timezone": "Asia/Shanghai",
+  "timezone_note": "窗口按绝对时长 24h×N 计算，不按日历日；now = 检索时刻",
+  "time_window_anchor": "now",
+  "budget_tiers": [
+    {
+      "code": "BUDGET_LT_10K",
+      "name": "1 万元以下",
+      "boundary_rule": "[0, 1000000) 分（0 元 ≤ 金额 < 1 万元）",
+      "display_text": "预算 1 万以下",
+      "sort_order": 10,
+      "lower_cents": 0,
+      "upper_cents": 1000000,
+      "lower_inclusive": true,
+      "upper_inclusive": false
+    },
+    {
+      "code": "BUDGET_10K_50K",
+      "name": "1–5 万元",
+      "boundary_rule": "[1000000, 5000000) 分（1 万元 ≤ 金额 < 5 万元）",
+      "display_text": "预算 1–5 万",
+      "sort_order": 20,
+      "lower_cents": 1000000,
+      "upper_cents": 5000000,
+      "lower_inclusive": true,
+      "upper_inclusive": false
+    },
+    {
+      "code": "BUDGET_50K_200K",
+      "name": "5–20 万元",
+      "boundary_rule": "[5000000, 20000000) 分（5 万元 ≤ 金额 < 20 万元）",
+      "display_text": "预算 5–20 万",
+      "sort_order": 30,
+      "lower_cents": 5000000,
+      "upper_cents": 20000000,
+      "lower_inclusive": true,
+      "upper_inclusive": false
+    },
+    {
+      "code": "BUDGET_200K_500K",
+      "name": "20–50 万元",
+      "boundary_rule": "[20000000, 50000000) 分（20 万元 ≤ 金额 < 50 万元）",
+      "display_text": "预算 20–50 万",
+      "sort_order": 40,
+      "lower_cents": 20000000,
+      "upper_cents": 50000000,
+      "lower_inclusive": true,
+      "upper_inclusive": false
+    },
+    {
+      "code": "BUDGET_GE_500K",
+      "name": "50 万元以上",
+      "boundary_rule": "[50000000, +∞) 分（金额 ≥ 50 万元）",
+      "display_text": "预算 50 万以上",
+      "sort_order": 50,
+      "lower_cents": 50000000,
+      "upper_cents": null,
+      "lower_inclusive": true,
+      "upper_inclusive": false
+    },
+    {
+      "code": "BUDGET_NEGOTIABLE",
+      "name": "面议",
+      "boundary_rule": "无数值区间（面议，金额字段为空，不参与数值分档）",
+      "display_text": "预算面议",
+      "sort_order": 60,
+      "lower_cents": null,
+      "upper_cents": null,
+      "lower_inclusive": null,
+      "upper_inclusive": null
+    }
+  ],
+  "time_windows": [
+    {
+      "code": "WIN_7D",
+      "name": "一周内",
+      "boundary_rule": "(now, now+7d]：now < t ≤ now+7×24h（含第 7 天边界，Asia/Shanghai）",
+      "display_text": "近 7 天",
+      "sort_order": 10,
+      "lower_days": 0,
+      "upper_days": 7,
+      "window_days": 7,
+      "lower_inclusive": false,
+      "upper_inclusive": true
+    },
+    {
+      "code": "WIN_30D",
+      "name": "一个月内",
+      "boundary_rule": "(now, now+30d]：now < t ≤ now+30×24h（含第 30 天边界，Asia/Shanghai）",
+      "display_text": "近 30 天",
+      "sort_order": 20,
+      "lower_days": 0,
+      "upper_days": 30,
+      "window_days": 30,
+      "lower_inclusive": false,
+      "upper_inclusive": true
+    },
+    {
+      "code": "WIN_90D",
+      "name": "三个月内",
+      "boundary_rule": "(now, now+90d]：now < t ≤ now+90×24h（含第 90 天边界，Asia/Shanghai）",
+      "display_text": "近 90 天",
+      "sort_order": 30,
+      "lower_days": 0,
+      "upper_days": 90,
+      "window_days": 90,
+      "lower_inclusive": false,
+      "upper_inclusive": true
+    },
+    {
+      "code": "WIN_180D",
+      "name": "半年内",
+      "boundary_rule": "(now, now+180d]：now < t ≤ now+180×24h（含第 180 天边界，Asia/Shanghai）",
+      "display_text": "近 180 天",
+      "sort_order": 40,
+      "lower_days": 0,
+      "upper_days": 180,
+      "window_days": 180,
+      "lower_inclusive": false,
+      "upper_inclusive": true
+    },
+    {
+      "code": "WIN_LONG_TERM",
+      "name": "长期",
+      "boundary_rule": "(now, +∞)：t > now（长期有效、无上限，Asia/Shanghai）",
+      "display_text": "不限时间（长期有效）",
+      "sort_order": 50,
+      "lower_days": 0,
+      "upper_days": null,
+      "window_days": null,
+      "lower_inclusive": false,
+      "upper_inclusive": true
+    }
+  ]
+}

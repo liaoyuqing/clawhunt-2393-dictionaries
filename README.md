@@ -13,19 +13,19 @@
 ```text
 data/dictionaries.yaml            唯一数据源（改字典只改这里）
 scripts/dictlib.py                渲染、读回、跨格式比对的公共库
-scripts/build_dictionaries.py     生成 dist/ 三份产物；--check 校验可复现性
+scripts/build_dictionaries.py     生成 artifacts/ 三份产物；--check 校验可复现性
 scripts/validate_dictionaries.py  独立校验脚本（20 项，退出码 0/1）
 scripts/inspect_artifacts.py      打印产物统计（docs/evidence 的来源）
 tests/                            pytest 测试（72 项：结构 / 区间 / 文案 / 产物 / 反向对照）
-dist/budget_tiers.xlsx            预算分档 xlsx（主表 + 元数据表）
-dist/budget_tiers.md              预算分档 Markdown
-dist/time_windows.xlsx            时间窗口 xlsx
-dist/time_windows.md              时间窗口 Markdown
-dist/dictionaries.json            机器可读产物（后端/前端可直接消费）
+artifacts/budget_tiers.xlsx            预算分档 xlsx（主表 + 元数据表）
+artifacts/budget_tiers.md              预算分档 Markdown
+artifacts/time_windows.xlsx            时间窗口 xlsx
+artifacts/time_windows.md              时间窗口 Markdown
+artifacts/dictionaries.json            机器可读产物（后端/前端可直接消费）
 docs/evidence/                    真实命令输出（pytest / 校验 / 产物统计 / 复现比对）
 ```
 
-`dist/` 下的文件是**产物**，不要手改：任何修改都会被 `build_dictionaries.py --check` 与测试判红。
+`artifacts/` 下的文件是**产物**，不要手改：任何修改都会被 `build_dictionaries.py --check` 与测试判红。
 
 ## 2. 字段说明
 
@@ -129,8 +129,8 @@ published_at > now() - make_interval(days => :n)
 ```bash
 pip install -r requirements.txt
 
-python scripts/build_dictionaries.py            # 生成 dist/ 五个产物
-python scripts/build_dictionaries.py --check    # 重新生成到临时目录，与 dist/ 逐单元格比对（不改产物）
+python scripts/build_dictionaries.py            # 生成 artifacts/ 五个产物
+python scripts/build_dictionaries.py --check    # 重新生成到临时目录，与 artifacts/ 逐单元格比对（不改产物）
 python scripts/validate_dictionaries.py         # 20 项校验，退出码 0/1
 python -m pytest -q                             # 72 项测试
 python scripts/inspect_artifacts.py             # 产物行数/字节数/sha256 摘要
@@ -150,7 +150,7 @@ $ python -m pytest -q
 $ python scripts/build_dictionaries.py --check
 [IDENTICAL] budget_tiers.md  [IDENTICAL] budget_tiers.xlsx
 [IDENTICAL] time_windows.md  [IDENTICAL] time_windows.xlsx
-RESULT: PASS（dist/ 与数据源一致，可复现）
+RESULT: PASS（artifacts/ 与数据源一致，可复现）
 ```
 
 ## 6. 校验覆盖的 20 项
@@ -184,7 +184,7 @@ RESULT: PASS（dist/ 与数据源一致，可复现）
 
 ## 8. 对接点（后端 / 前端）
 
-- **后端**：直接读 `dist/dictionaries.json`（或 `data/dictionaries.yaml`）落库到字典表。
+- **后端**：直接读 `artifacts/dictionaries.json`（或 `data/dictionaries.yaml`）落库到字典表。
 - **预算过滤**用闭开区间，`upper_cents` 为 `null` 时省略上界：
 
 ```sql

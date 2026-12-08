@@ -1,7 +1,7 @@
 """独立校验脚本：档位区间、开闭标记、编码/排序唯一性、产物一致性。
 
 用法：
-  python scripts/validate_dictionaries.py                       # 校验数据源 + dist/ 产物
+  python scripts/validate_dictionaries.py                       # 校验数据源 + artifacts/ 产物
   python scripts/validate_dictionaries.py --skip-artifacts      # 只校验数据源（产物未生成时）
   python scripts/validate_dictionaries.py --source a.yaml --dist b/ --json out.json
 

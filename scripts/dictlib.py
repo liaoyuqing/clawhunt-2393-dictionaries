@@ -1,7 +1,7 @@
 """预算分档 / 时间窗口字典的公共库。
 
 唯一数据源是 data/dictionaries.yaml；本模块把它渲染成
-dist/*.xlsx、dist/*.md、dist/dictionaries.json，并提供读回、规则解析与
+artifacts/*.xlsx、artifacts/*.md、artifacts/dictionaries.json，并提供读回、规则解析与
 跨格式比对工具，供生成脚本（build_dictionaries.py）、校验脚本
 （validate_dictionaries.py）和 pytest 共用。
 """
@@ -17,7 +17,7 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_PATH = PROJECT_ROOT / "data" / "dictionaries.yaml"
-DIST_DIR = PROJECT_ROOT / "dist"
+DIST_DIR = PROJECT_ROOT / "artifacts"
 
 BUDGET = "budget"
 TIME = "time"
@@ -347,7 +347,7 @@ def read_xlsx(path: Path) -> dict[str, Any]:
 
 
 def artifacts(dist_dir: Path | str = DIST_DIR) -> dict[str, dict[str, Any]]:
-    """读取 dist/ 下的四份表格产物与 json，返回统一结构。"""
+    """读取 artifacts/ 下的四份表格产物与 json，返回统一结构。"""
     dist_dir = Path(dist_dir)
     out: dict[str, dict[str, Any]] = {}
     for group in (BUDGET, TIME):

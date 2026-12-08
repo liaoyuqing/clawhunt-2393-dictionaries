@@ -29,4 +29,4 @@ def src() -> dict:
 
 @pytest.fixture(scope="session")
 def dist(project_root: Path) -> Path:
-    return project_root / "dist"
+    return project_root / "artifacts"

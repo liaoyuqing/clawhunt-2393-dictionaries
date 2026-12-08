@@ -121,14 +121,14 @@ def test_cli_exit_code_is_one_on_bad_source(good: dict, tmp_path, capsys) -> Non
 def test_artifact_drift_is_detected(good: dict, project_root, tmp_path) -> None:
     import shutil
 
-    shutil.copytree(project_root / "dist", tmp_path / "dist")
-    md = tmp_path / "dist" / "budget_tiers.md"
+    shutil.copytree(project_root / "artifacts", tmp_path / "artifacts")
+    md = tmp_path / "artifacts" / "budget_tiers.md"
     md.write_text(
         md.read_text(encoding="utf-8").replace("预算 1 万以下", "预算 1 万以内"),
         encoding="utf-8",
     )
     results: list[dict] = []
-    v.check_artifacts(good, tmp_path / "dist", results)
+    v.check_artifacts(good, tmp_path / "artifacts", results)
     failed = {item["id"] for item in results if not item["ok"]}
     assert "A05" in failed or "A06" in failed
 

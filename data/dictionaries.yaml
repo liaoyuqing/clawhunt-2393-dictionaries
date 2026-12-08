@@ -1,5 +1,5 @@
 # 会员空间平台 · 数据字典（预算分档 / 时间窗口）
-# 本文件是唯一数据源；dist/ 下的 xlsx、md、json 全部由 scripts/build_dictionaries.py 生成，请勿手改产物。
+# 本文件是唯一数据源；artifacts/ 下的 xlsx、md、json 全部由 scripts/build_dictionaries.py 生成，请勿手改产物。
 schema_version: "1.0.0"
 status: "初稿 · Stage i 蓝图与命名"
 currency_unit: "cent"          # 金额一律以「分」存整数
