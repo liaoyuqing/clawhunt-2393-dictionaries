@@ -33,11 +33,16 @@ SOURCE_KEYS = {BUDGET: "budget_tiers", TIME: "time_windows"}
 
 WAN_CENTS = 1_000_000
 FIXED_TIMESTAMP = datetime(2026, 1, 1, 0, 0, 0)
+FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
+FIXED_ISO = "2026-01-01T00:00:00Z"
 GENERATOR = "member-space dictionary generator"
+
+#: 覆盖 core.xml 里的 dcterms:modified（openpyxl 保存时会写当前时刻）
+CORE_MODIFIED_RE = re.compile(rb"(<dcterms:modified[^>]*>)[^<]*(</dcterms:modified>)")
 
 #: "[0, 1000000) 分（…" / "[50000000, +∞) 分（…"
 BUDGET_RULE_RE = re.compile(r"^([\[(])(\d+), (\d+|\+∞)([)\]]) 分（")
-#: "(now, now+7d]：now < t ≤ now+7×24h（…"
+#: "[now, now+7d]：now ≤ t ≤ now+7×24h（…"
 WINDOW_RULE_RE = re.compile(r"^([\[(])now, now\+(\d+)d([\])])：now (<|≤) t (≤|<) now\+(\d+)×24h")
 
 
@@ -111,15 +116,16 @@ def budget_rule_text(tier: dict[str, Any]) -> str:
 def window_rule_text(window: dict[str, Any]) -> str:
     high = window.get("upper_days")
     tz = "Asia/Shanghai"
-    if high is None:
-        return f"(now, +∞)：t > now（长期有效、无上限，{tz}）"
     left = "[" if window["lower_inclusive"] else "("
-    right = "]" if window["upper_inclusive"] else ")"
     op_low = "≤" if window["lower_inclusive"] else "<"
+    if high is None:
+        op_start = "≥" if window["lower_inclusive"] else ">"
+        return f"{left}now, +∞)：t {op_start} now（长期有效、无上限，{tz}）"
+    right = "]" if window["upper_inclusive"] else ")"
     op_high = "≤" if window["upper_inclusive"] else "<"
     return (
         f"{left}now, now+{high}d{right}：now {op_low} t {op_high} now+{high}×24h"
-        f"（含第 {high} 天边界，{tz}）"
+        f"（含起点 now 与第 {high} 天边界，{tz}）"
     )
 
 
@@ -159,7 +165,7 @@ def metadata(src: dict[str, Any], group: str) -> list[tuple[str, str]]:
         uppers = ["+∞" if it["upper_days"] is None else str(it["upper_days"]) for it in numeric]
         cover = (
             f"{len(numeric)} 个累进窗口同以 now 为起点，上界 {' < '.join(uppers)} 天严格递增，"
-            "并集 = (now, +∞)"
+            "并集 = [now, +∞)（含起点）"
         )
         unit_line = ("时间单位", "天（1 天 = 24 小时，按绝对时长计算，不按日历日）")
         tz_line = ("时区", f"{src['timezone']}（UTC+8，无夏令时）")
@@ -240,7 +246,46 @@ def write_xlsx(src: dict[str, Any], group: str, path: Path) -> Path:
     wb.properties.created = FIXED_TIMESTAMP
     wb.properties.modified = FIXED_TIMESTAMP
     wb.save(path)
+    normalize_zip(path)
     return path
+
+
+def normalize_zip(path: Path) -> Path:
+    """把 xlsx（本质是 zip）重打包，固定每个条目的时间戳与属性。
+
+    openpyxl 保存时用当前时刻作为 zip 条目的 mtime，同一份数据两次生成会得到
+    不同字节。这里按原顺序读回所有条目，用固定 date_time 与固定属性重写，
+    使产物在相同数据源 + 相同依赖版本下字节级可复现。
+    """
+    import zipfile
+
+    path = Path(path)
+    with zipfile.ZipFile(path) as src:
+        entries = []
+        for info in src.infolist():
+            data = src.read(info.filename)
+            if info.filename == "docProps/core.xml":
+                # openpyxl 保存时把 modified 覆盖成当前时刻，这里一起钉死
+                data = CORE_MODIFIED_RE.sub(
+                    rb"\g<1>" + FIXED_ISO.encode("ascii") + rb"\g<2>", data
+                )
+            entries.append((info.filename, data))
+    tmp = path.with_name(path.name + ".tmp")
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as dst:
+        for name, data in entries:
+            info = zipfile.ZipInfo(name, date_time=FIXED_ZIP_TIME)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            info.create_system = 0
+            dst.writestr(info, data)
+    tmp.replace(path)
+    return path
+
+
+def sha256_file(path: Path | str) -> str:
+    import hashlib
+
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def json_payload(src: dict[str, Any]) -> dict[str, Any]:

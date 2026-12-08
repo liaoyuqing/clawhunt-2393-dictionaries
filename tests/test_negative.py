@@ -75,8 +75,9 @@ def test_missing_window_is_detected(good: dict) -> None:
     assert "S08" in failing_ids(good)
 
 
-def test_window_closed_lower_bound_is_detected(good: dict) -> None:
-    good["time_windows"][1]["lower_inclusive"] = True
+def test_window_open_lower_bound_is_detected(good: dict) -> None:
+    """左开区间会把「刚发布」的条目挡在「一周内」之外，必须被校验拦住。"""
+    good["time_windows"][1]["lower_inclusive"] = False
     assert "S09" in failing_ids(good)
 
 

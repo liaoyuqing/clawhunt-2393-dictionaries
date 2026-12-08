@@ -99,6 +99,42 @@ def test_validator_reports_pass_on_shipped_tree(project_root) -> None:
     assert len(results) == 20
 
 
+ARTIFACT_NAMES = (
+    "budget_tiers.md",
+    "budget_tiers.xlsx",
+    "time_windows.md",
+    "time_windows.xlsx",
+    "dictionaries.json",
+)
+
+
+def test_two_builds_are_byte_identical(tmp_path) -> None:
+    """可复现性：同一数据源连续构建两次，五个产物逐字节相同（含 xlsx zip）。"""
+    first, second = tmp_path / "first", tmp_path / "second"
+    dl.build(dl.SOURCE_PATH, first)
+    dl.build(dl.SOURCE_PATH, second)
+    for name in ARTIFACT_NAMES:
+        assert (first / name).read_bytes() == (second / name).read_bytes(), name
+
+
+def test_xlsx_zip_timestamps_are_fixed(dist) -> None:
+    """openpyxl 默认写当前时刻；构建时已重打包为固定 mtime，否则 sha256 每次都会变。"""
+    import zipfile
+
+    for name in ("budget_tiers.xlsx", "time_windows.xlsx"):
+        with zipfile.ZipFile(dist / name) as zf:
+            assert [info.date_time for info in zf.infolist()] == [dl.FIXED_ZIP_TIME] * len(zf.infolist())
+            core = zf.read("docProps/core.xml").decode("utf-8")
+            assert core.count("2026-01-01T00:00:00Z") == 2  # created 与 modified 都钉死
+            assert "2026-12" not in core
+
+
+def test_committed_artifacts_match_a_fresh_build_byte_for_byte(project_root, tmp_path) -> None:
+    dl.build(dl.SOURCE_PATH, tmp_path)
+    for name in ARTIFACT_NAMES:
+        assert (tmp_path / name).read_bytes() == (project_root / "artifacts" / name).read_bytes(), name
+
+
 def test_workbook_has_metadata_sheet(dist) -> None:
     from openpyxl import load_workbook
 

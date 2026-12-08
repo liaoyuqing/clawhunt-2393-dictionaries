@@ -5,20 +5,20 @@
   md 元信息      : 8 条
   xlsx 工作表    : 主表、元数据
   budget_tiers.md      : 1483 字节  sha256=644f29da1a50
-  budget_tiers.xlsx    : 6925 字节  sha256=109d4d4ffe2e
+  budget_tiers.xlsx    : 6914 字节  sha256=bcf10d60ed2a
 [时间窗口字典]
   data rows      : md=5  xlsx=5
   md 表头        : 编码 | 名称 | 边界规则 | 展示文案 | 排序值
   xlsx 表头      : 编码 | 名称 | 边界规则 | 展示文案 | 排序值
   md 元信息      : 8 条
   xlsx 工作表    : 主表、元数据
-  time_windows.md      : 1429 字节  sha256=45271a94e9c8
-  time_windows.xlsx    : 6872 字节  sha256=6251347b596e
+  time_windows.md      : 1510 字节  sha256=c96422eba84a
+  time_windows.xlsx    : 6885 字节  sha256=b008a468f0b4
 [dictionaries.json]
   budget_tiers   : 6 条
   time_windows   : 5 条
   schema_version : 1.0.0
-  dictionaries.json : 4343 字节  sha256=60a1250af5a4
+  dictionaries.json : 4404 字节  sha256=aa7de37b6288
 
 # command: python scripts/inspect_artifacts.py
 # note: 输出已脱敏（绝对路径→<repo>；platform/metadata/plugins 行已简化）

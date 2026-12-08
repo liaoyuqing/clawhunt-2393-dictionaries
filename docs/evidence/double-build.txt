@@ -1,0 +1,12 @@
+两次独立构建（临时目录 A / B，同一数据源）逐文件 sha256 对照：
+
+budget_tiers.md      644f29da1a50dd78d58366a63fbf5fb7e65704b0091733c22423dc3d2152c8a5  644f29da1a50dd78d58366a63fbf5fb7e65704b0091733c22423dc3d2152c8a5  IDENTICAL
+budget_tiers.xlsx    bcf10d60ed2a05656c86d1bf3e4fc894ff6cdd176d24eda5c361d30d66cd3a79  bcf10d60ed2a05656c86d1bf3e4fc894ff6cdd176d24eda5c361d30d66cd3a79  IDENTICAL
+time_windows.md      c96422eba84a58760033b942d112f77c41343a252bb49b9f1bbe9dc9d5a89280  c96422eba84a58760033b942d112f77c41343a252bb49b9f1bbe9dc9d5a89280  IDENTICAL
+time_windows.xlsx    b008a468f0b4f524eec3ecb35291e2034da61024d1a66d5090bc7e208702e680  b008a468f0b4f524eec3ecb35291e2034da61024d1a66d5090bc7e208702e680  IDENTICAL
+dictionaries.json    aa7de37b6288503ce37907668311a979f86288b132d989471b1e31bec70e825f  aa7de37b6288503ce37907668311a979f86288b132d989471b1e31bec70e825f  IDENTICAL
+
+RESULT: PASS（5/5 逐字节相同）
+
+# command: python scripts/evidence.py（内部连续构建两次后比对 sha256）
+# exit_code: 0

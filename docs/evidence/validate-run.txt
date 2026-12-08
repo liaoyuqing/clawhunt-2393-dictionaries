@@ -6,7 +6,7 @@
 [PASS] S06 预算区间首尾相接、开闭互补，覆盖 [0, +∞) 分 —— 5 个数值档 ∪ = [0, +∞)
 [PASS] S07 预算边界为整数分且为整元（无小数元）
 [PASS] S08 时间窗口 5 档齐全 —— 实际 ['WIN_7D', 'WIN_30D', 'WIN_90D', 'WIN_180D', 'WIN_LONG_TERM']
-[PASS] S09 时间窗口为累进窗口：同起点 now、上界严格递增、右闭 —— (now, 7] ⊂ (now, 30] ⊂ (now, 90] ⊂ (now, 180] ⊂ (now, +∞)
+[PASS] S09 时间窗口为累进窗口：含起点 now、上界严格递增、两端闭 —— [now, 7] ⊂ [now, 30] ⊂ [now, 90] ⊂ [now, 180] ⊂ [now, +∞)
 [PASS] S10 名称与展示文案非空、唯一、不含表格分隔符
 [PASS] A01 产物齐全 —— budget_tiers.xlsx、budget_tiers.md、time_windows.xlsx、time_windows.md、dictionaries.json
 [PASS] A02 xlsx 表头为 5 列规定顺序（编码/名称/边界规则/展示文案/排序值）
@@ -21,7 +21,7 @@
 
 覆盖证明（预算分档字典）：BUDGET_LT_10K [0, 1000000) ∪ BUDGET_10K_50K [1000000, 5000000) ∪ BUDGET_50K_200K [5000000, 20000000) ∪ BUDGET_200K_500K [20000000, 50000000) ∪ BUDGET_GE_500K [50000000, +∞) = [0, +∞) 分（互斥分段）
   └ 无数值区间档：['BUDGET_NEGOTIABLE']（面议独立一类，不参与数值分档）
-覆盖证明（时间窗口字典）：WIN_7D (0, 7] ∪ WIN_30D (0, 30] ∪ WIN_90D (0, 90] ∪ WIN_180D (0, 180] ∪ WIN_LONG_TERM (0, +∞) = (now, +∞)（累进窗口，后者包含前者）
+覆盖证明（时间窗口字典）：WIN_7D [0, 7] ∪ WIN_30D [0, 30] ∪ WIN_90D [0, 90] ∪ WIN_180D [0, 180] ∪ WIN_LONG_TERM [0, +∞) = [now, +∞)（累进窗口，后者包含前者；含起点 now）
 
 合计 20 项：通过 20，失败 0
 RESULT: PASS

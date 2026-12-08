@@ -23,11 +23,11 @@ def test_budget_rule_text_golden(src: dict) -> None:
 def test_window_rule_text_golden(src: dict) -> None:
     got = [row["boundary_rule"] for row in dl.rows(src, dl.TIME)]
     assert got == [
-        "(now, now+7d]：now < t ≤ now+7×24h（含第 7 天边界，Asia/Shanghai）",
-        "(now, now+30d]：now < t ≤ now+30×24h（含第 30 天边界，Asia/Shanghai）",
-        "(now, now+90d]：now < t ≤ now+90×24h（含第 90 天边界，Asia/Shanghai）",
-        "(now, now+180d]：now < t ≤ now+180×24h（含第 180 天边界，Asia/Shanghai）",
-        "(now, +∞)：t > now（长期有效、无上限，Asia/Shanghai）",
+        "[now, now+7d]：now ≤ t ≤ now+7×24h（含起点 now 与第 7 天边界，Asia/Shanghai）",
+        "[now, now+30d]：now ≤ t ≤ now+30×24h（含起点 now 与第 30 天边界，Asia/Shanghai）",
+        "[now, now+90d]：now ≤ t ≤ now+90×24h（含起点 now 与第 90 天边界，Asia/Shanghai）",
+        "[now, now+180d]：now ≤ t ≤ now+180×24h（含起点 now 与第 180 天边界，Asia/Shanghai）",
+        "[now, +∞)：t ≥ now（长期有效、无上限，Asia/Shanghai）",
     ]
 
 
@@ -44,14 +44,14 @@ def test_budget_rule_text_parses_back_to_fields(src: dict) -> None:
 def test_window_rule_text_parses_back_to_fields(src: dict) -> None:
     for window in dl.numeric_items(src, dl.TIME):
         if window["upper_days"] is None:  # 长期档无上界，由 golden 用例单独锁定
-            assert "t > now" in dl.window_rule_text(window)
+            assert "t ≥ now" in dl.window_rule_text(window)
             continue
         parsed = parse_window_rule(dl.window_rule_text(window))
         assert parsed is not None, window["code"]
         assert parsed["upper_days"] == window["upper_days"]
         assert parsed["lower_inclusive"] is window["lower_inclusive"]
         assert parsed["upper_inclusive"] is window["upper_inclusive"]
-        assert (parsed["op_low"], parsed["op_high"]) == ("<", "≤")
+        assert (parsed["op_low"], parsed["op_high"]) == ("≤", "≤")
 
 
 def test_rule_texts_are_unique(src: dict) -> None:

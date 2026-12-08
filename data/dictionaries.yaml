@@ -65,14 +65,15 @@ budget_tiers:
     upper_inclusive: null
     display_text: "预算面议"
 
-# ---- 时间窗口：累进窗口，同以检索时刻 now 为起点、左开右闭 (now, now+Nd]；后者包含前者 ----
+# ---- 时间窗口：累进窗口，同以检索时刻 now 为起点、左闭右闭 [now, now+Nd]；后者包含前者 ----
+# 「N 天内」含起点 now（刚发布/刚发生，已过 0 秒）与第 N 天边界；长期档为 [now, +∞)。
 time_windows:
   - code: WIN_7D
     name: "一周内"
     sort_order: 10
     lower_days: 0
     upper_days: 7
-    lower_inclusive: false
+    lower_inclusive: true
     upper_inclusive: true
     display_text: "近 7 天"
 
@@ -81,7 +82,7 @@ time_windows:
     sort_order: 20
     lower_days: 0
     upper_days: 30
-    lower_inclusive: false
+    lower_inclusive: true
     upper_inclusive: true
     display_text: "近 30 天"
 
@@ -90,7 +91,7 @@ time_windows:
     sort_order: 30
     lower_days: 0
     upper_days: 90
-    lower_inclusive: false
+    lower_inclusive: true
     upper_inclusive: true
     display_text: "近 90 天"
 
@@ -99,7 +100,7 @@ time_windows:
     sort_order: 40
     lower_days: 0
     upper_days: 180
-    lower_inclusive: false
+    lower_inclusive: true
     upper_inclusive: true
     display_text: "近 180 天"
 
@@ -108,6 +109,6 @@ time_windows:
     sort_order: 50
     lower_days: 0
     upper_days: null
-    lower_inclusive: false
+    lower_inclusive: true
     upper_inclusive: true   # +∞ 视作闭合，语义上「无截止时刻」
     display_text: "不限时间（长期有效）"

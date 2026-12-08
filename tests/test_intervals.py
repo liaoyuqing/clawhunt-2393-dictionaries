@@ -110,9 +110,10 @@ def test_budget_boundaries_match_yuan_names(src: dict) -> None:
 
 
 # ------------------------------------------------------------------ 时间窗口
-def test_window_intervals_are_left_open_right_closed(src: dict) -> None:
+def test_window_intervals_are_closed_on_both_ends(src: dict) -> None:
+    """「N 天内」= [now, now+N 天]：起点 now 与第 N 天边界都算在窗口内。"""
     for window in dl.numeric_items(src, dl.TIME):
-        assert window["lower_inclusive"] is False, window["code"]
+        assert window["lower_inclusive"] is True, window["code"]
         assert window["upper_inclusive"] is True, window["code"]
 
 
@@ -161,8 +162,16 @@ def test_window_days_match_the_five_names(src: dict) -> None:
     ]
 
 
-def test_now_itself_is_not_in_any_window(src: dict) -> None:
-    assert not [it for it in dl.numeric_items(src, dl.TIME) if owns(0, it, dl.TIME)]
+def test_now_itself_is_in_every_window(src: dict) -> None:
+    """刚发布/刚发生的条目（t = now，已过 0 秒）必须被「一周内」等窗口收录。"""
+    hits = [it["code"] for it in dl.numeric_items(src, dl.TIME) if owns(0, it, dl.TIME)]
+    assert hits == ["WIN_7D", "WIN_30D", "WIN_90D", "WIN_180D", "WIN_LONG_TERM"]
+
+
+def test_one_second_old_item_is_still_in_every_window(src: dict) -> None:
+    second = 1 / 86_400  # 1 秒，单位为天
+    hits = [it["code"] for it in dl.numeric_items(src, dl.TIME) if owns(second, it, dl.TIME)]
+    assert len(hits) == 5
 
 
 @pytest.mark.parametrize(

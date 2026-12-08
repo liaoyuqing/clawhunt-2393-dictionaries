@@ -4,7 +4,7 @@
 一份 YAML 数据源同时生成 **xlsx**、**Markdown**、**JSON** 三种同源产物，附生成器、独立校验脚本与 pytest 测试。
 
 - 预算分档：5 个数值区间互斥覆盖 `[0, +∞)` 分，另有「面议」一类不参与数值分档。
-- 时间窗口：5 个累进窗口同以检索时刻 `now` 为起点，规则为 `(now, now+Nd]`（左开右闭）。
+- 时间窗口：5 个累进窗口同以检索时刻 `now` 为起点，规则为 `[now, now+Nd]`（两端闭：含起点与第 N 天边界）。
 - 两组都有唯一且严格升序的排序值，可直接做下拉框（`sort_order` 10 起、步长 10）。
 - 全本地依赖（PyYAML / openpyxl / pytest），不联网、不引第三方 SDK、不含任何客户名与个人信息。
 
@@ -16,7 +16,7 @@ scripts/dictlib.py                渲染、读回、跨格式比对的公共库
 scripts/build_dictionaries.py     生成 artifacts/ 三份产物；--check 校验可复现性
 scripts/validate_dictionaries.py  独立校验脚本（20 项，退出码 0/1）
 scripts/inspect_artifacts.py      打印产物统计（docs/evidence 的来源）
-tests/                            pytest 测试（72 项：结构 / 区间 / 文案 / 产物 / 反向对照）
+tests/                            pytest 测试（76 项：结构 / 区间 / 文案 / 产物 / 可复现 / 反向对照）
 artifacts/budget_tiers.xlsx            预算分档 xlsx（主表 + 元数据表）
 artifacts/budget_tiers.md              预算分档 Markdown
 artifacts/time_windows.xlsx            时间窗口 xlsx
@@ -88,18 +88,19 @@ docs/evidence/                    真实命令输出（pytest / 校验 / 产物�
 
 | 编码 | 名称 | 边界规则 | 展示文案 | 排序值 |
 | --- | --- | --- | --- | --- |
-| `WIN_7D` | 一周内 | `(now, now+7d]` | 近 7 天 | 10 |
-| `WIN_30D` | 一个月内 | `(now, now+30d]` | 近 30 天 | 20 |
-| `WIN_90D` | 三个月内 | `(now, now+90d]` | 近 90 天 | 30 |
-| `WIN_180D` | 半年内 | `(now, now+180d]` | 近 180 天 | 40 |
-| `WIN_LONG_TERM` | 长期 | `(now, +∞)` | 不限时间（长期有效） | 50 |
+| `WIN_7D` | 一周内 | `[now, now+7d]` | 近 7 天 | 10 |
+| `WIN_30D` | 一个月内 | `[now, now+30d]` | 近 30 天 | 20 |
+| `WIN_90D` | 三个月内 | `[now, now+90d]` | 近 90 天 | 30 |
+| `WIN_180D` | 半年内 | `[now, now+180d]` | 近 180 天 | 40 |
+| `WIN_LONG_TERM` | 长期 | `[now, +∞)` | 不限时间（长期有效） | 50 |
 
 ### 4.1 开闭规则与边界日
 
 - `now` 是**检索时刻**（服务端时间，UTC 存储、按 `Asia/Shanghai` 展示）。
-- 区间 `(now, now+Nd]`：**左开**（恰好等于 `now` 的时刻不算本档）、**右闭**（`now + N×24h` 那一秒仍算本档）。
+- 区间 `[now, now+Nd]`：**左闭**（恰好等于 `now`，即刚发布/刚发生、已过 0 秒的条目，算本档）、**右闭**（`now + N×24h` 那一刻仍算本档）。
 - 边界日说明：第 7 天 24:00（即 `now+168h`）属于「一周内」，超过 1 秒就只剩更宽的档命中；
   测试 `test_just_past_the_boundary_drops_to_next_window` 用 `7.0001` 天固定这个行为。
+- 起点用闭区间是因为列表默认按发布时间倒序：若写成 `(now, …]`，页面刷新瞬间刚发布的条目会五档全不命中，直接从列表里消失。
 - 按**绝对时长** `24h×N` 计算，不按日历日，所以跨月、跨年、闰日都不影响边界；
 - `Asia/Shanghai` 固定 UTC+8 且无夏令时，不存在「某天某小时不存在」的坑；跨时区比较一律先转 UTC 时间戳。
 - 「一个月内」= 30 天、「三个月内」= 90 天、「半年内」= 180 天，是本单明确的口径；若要自然月请另立日历档。
@@ -107,20 +108,20 @@ docs/evidence/                    真实命令输出（pytest / 校验 / 产物�
 ### 4.2 为什么是累进而非互斥分段
 
 档位名称是「一个月内」而不是「7–30 天」，所以五档定义为**该时长以内**的累进集合：
-`(now,7] ⊂ (now,30] ⊂ (now,90] ⊂ (now,180] ⊂ (now,+∞)`。
+`[now,7] ⊂ [now,30] ⊂ [now,90] ⊂ [now,180] ⊂ [now,+∞)`。
 若按互斥分段（7–30 天叫「一个月内」），选「一个月内」会漏掉最近 7 天发布的条目，与档位名直接冲突。
-因此本组校验的是「同一 `now` 起点 + 上界严格递增 + 右闭」，而不是互斥；`sort_order` 升序即由窄到宽，单选天然可用。
+因此本组校验的是「同一 `now` 起点 + 含起点 + 上界严格递增 + 两端闭」，而不是互斥；`sort_order` 升序即由窄到宽，单选天然可用。
 
 ### 4.3 用于「发布时间倒查」的等价式
 
 字典的边界是「距 now 的时长」。若要筛「最近 N 天发布」，等价谓词只需把参照点换成 `now`：
 
 ```sql
-published_at > now() - make_interval(days => :n)
+published_at >= now() - make_interval(days => :n)
   AND published_at <= now()
 ```
 
-同样是左开右闭：`now` 恰好那一秒算在内，`now - N 天` 那一秒不算。
+同样是两端闭：`now` 那一刻算在内，`now - N 天` 那一刻也算在内（与字典 `[now-Nd, now]` 完全对齐）。
 
 ## 5. 生成与校验（可复现）
 
@@ -130,12 +131,24 @@ published_at > now() - make_interval(days => :n)
 pip install -r requirements.txt
 
 python scripts/build_dictionaries.py            # 生成 artifacts/ 五个产物
-python scripts/build_dictionaries.py --check    # 重新生成到临时目录，与 artifacts/ 逐单元格比对（不改产物）
+python scripts/build_dictionaries.py --check    # 重新生成到临时目录，逐单元格 + 逐 sha256 比对（不改产物）
 python scripts/validate_dictionaries.py         # 20 项校验，退出码 0/1
-python -m pytest -q                             # 72 项测试
+python -m pytest -q                             # 76 项测试
 python scripts/inspect_artifacts.py             # 产物行数/字节数/sha256 摘要
 python scripts/evidence.py                      # 重生成 docs/evidence/ 四份证据（输出已脱敏）
 ```
+
+### 5.0 字节级可复现（xlsx 也能按 sha256 比对）
+
+openpyxl 保存时会把 zip 条目 mtime 与 `docProps/core.xml` 的 `dcterms:modified` 写成当前时刻，
+同一份数据两次生成会得到不同字节，`--check` 与 sha256 对比都会假红。构建因此额外做了两件事（`scripts/dictlib.py`）：
+
+1. 工作簿属性 `created` / `modified` 固定为 `2026-01-01T00:00:00Z`；
+2. `normalize_zip()` 按原顺序重打包全部 zip 条目，`date_time=(2026,1,1,0,0,0)`，并把 `core.xml` 里被 openpyxl 覆盖的 `modified` 钉回同一定值。
+
+因此相同数据源 + 相同依赖版本下，`budget_tiers.xlsx` 等五个产物**逐字节可复现**；
+`--check` 对每个文件同时输出 `[SHA256]` 行，仓库产物与重生成产物必须完全一致才算 PASS。
+测试 `test_two_builds_are_byte_identical`、`test_xlsx_zip_timestamps_are_fixed`、`test_committed_artifacts_match_a_fresh_build_byte_for_byte` 锁死这一点。
 
 ### 5.1 证据如何生成（可复现同样的脱敏结果）
 
@@ -152,7 +165,7 @@ python scripts/evidence.py                      # 重生成 docs/evidence/ 四�
 | `plugins: hypothesis-..., ...` 长清单 | `plugins: sanitized` |
 | `rootdir: <绝对路径>` | `rootdir: <repo>` |
 
-保留 `72 passed` 与耗时、每条用例的 PASSED 行、以及末尾的命令行与退出码——脱敏只去掉主机环境信息，不改测试结论。
+保留 `76 passed` 与耗时、每条用例的 PASSED 行、以及末尾的命令行与退出码——脱敏只去掉主机环境信息，不改测试结论。
 
 预期输出（本机实测，节选；完整输出见 `docs/evidence/`）：
 
@@ -163,7 +176,7 @@ $ python scripts/validate_dictionaries.py
 RESULT: PASS
 
 $ python -m pytest -q
-72 passed
+76 passed
 
 $ python scripts/build_dictionaries.py --check
 [IDENTICAL] budget_tiers.md  [IDENTICAL] budget_tiers.xlsx
@@ -179,7 +192,7 @@ RESULT: PASS（artifacts/ 与数据源一致，可复现）
 | S04–S05 | 预算 ≥ 6 档 / 面议唯一 | AC1 的档数下限 |
 | S06 | 预算区间不重叠、无缝隙、覆盖 `[0, +∞)` | 首尾相接 + 边界只归一侧 |
 | S07 | 边界为整数分且为整元 | 不允许出现小数元 |
-| S08–S09 | 时间窗口 5 档齐全 / 累进且右闭 | AC2 |
+| S08–S09 | 时间窗口 5 档齐全 / 累进、含起点 now、两端闭 | AC2 |
 | S10 | 名称与展示文案非空、唯一、不含竖线字符 | 防止把 Markdown 表撑坏 |
 | A01–A03 | 产物齐全 / xlsx 表头 / md 表头 | 五列且顺序一致 |
 | A04 | 行数一致（md = xlsx = json = 源） | 三种格式同源 |
@@ -195,7 +208,7 @@ RESULT: PASS（artifacts/ 与数据源一致，可复现）
 
 | 文件 | 内容 |
 | --- | --- |
-| `docs/evidence/pytest-run.txt` | `python -m pytest -v` 全量输出（72 passed） |
+| `docs/evidence/pytest-run.txt` | `python -m pytest -v` 全量输出（76 passed） |
 | `docs/evidence/validate-run.txt` | 20 项校验逐条 PASS 与覆盖证明、退出码 |
 | `docs/evidence/build-check.txt` | `--check` 复现比对：五份产物 IDENTICAL |
 | `docs/evidence/artifacts.txt` | 行数、表头、字节数、sha256 前 12 位 |

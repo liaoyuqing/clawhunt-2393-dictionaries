@@ -45,6 +45,16 @@ def _check(dist_dir: Path) -> int:
         else:
             print("[IDENTICAL] dictionaries.json  与数据源渲染结果一致")
 
+        # 字节级复现：产物固定了 docProps 时间戳与 zip 条目 mtime，重生成应逐字节相同
+        for name in ("budget_tiers.md", "budget_tiers.xlsx", "time_windows.md",
+                     "time_windows.xlsx", "dictionaries.json"):
+            want = dl.sha256_file(tmp_dir / name)
+            got = dl.sha256_file(dist_dir / name)
+            if want != got:
+                problems.append(f"{name}: sha256 不一致（重生成 {want[:16]}… ≠ 仓库 {got[:16]}…）")
+            else:
+                print(f"[SHA256] {name}  {want}  与重生成产物逐字节相同")
+
     if problems:
         print("\n[DRIFT] artifacts/ 不是数据源的最新产物：")
         for problem in problems:

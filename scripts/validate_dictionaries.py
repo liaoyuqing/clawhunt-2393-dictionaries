@@ -80,10 +80,11 @@ def chain_problems(items: list[dict[str, Any]], group: str) -> list[str]:
 
 
 def window_problems(items: list[dict[str, Any]]) -> list[str]:
-    """时间窗口语义：累进窗口，同以 now 为起点，上界严格递增，左开右闭。
+    """时间窗口语义：累进窗口，同以 now 为起点，上界严格递增，左闭右闭。
 
     档位名称是「一个月内」而非「7–30 天」，因此五档是「该时长以内」的累进集合
-    （后者包含前者），不做互斥分段；此处只校验起点、上界单调与开闭标记。
+    （后者包含前者），不做互斥分段；此处校验起点、上界单调与开闭标记。
+    「N 天内」必须包含起点 now（刚发布/刚发生，已过 0 秒），也包含第 N 天边界。
     """
     problems: list[str] = []
     numeric = [it for it in items if dl.is_numeric(it, dl.TIME)]
@@ -92,8 +93,8 @@ def window_problems(items: list[dict[str, Any]]) -> list[str]:
     for it in numeric:
         if it.get("lower_days") != 0:
             problems.append(f"{it['code']} 起点不是 now（lower_days={it.get('lower_days')}）")
-        if it["lower_inclusive"]:
-            problems.append(f"{it['code']} 含 now 边界，与「已到期即不算」冲突")
+        if not it["lower_inclusive"]:
+            problems.append(f"{it['code']} 未包含起点 now（左开区间会漏掉刚发布的条目）")
         if not it["upper_inclusive"] and it["upper_days"] is not None:
             problems.append(f"{it['code']} 上界不是闭区间，第 {it['upper_days']} 天会被漏掉")
     uppers = [it["upper_days"] for it in numeric]
@@ -213,8 +214,8 @@ def check_source(src: dict[str, Any], results: Results) -> None:
          codes_now == WINDOW_CODES, f"实际 {list(codes_now)}")
 
     problems = window_problems(windows)
-    _add(results, "S09", "时间窗口为累进窗口：同起点 now、上界严格递增、右闭",
-         not problems, "；".join(problems) or "(now, 7] ⊂ (now, 30] ⊂ (now, 90] ⊂ (now, 180] ⊂ (now, +∞)")
+    _add(results, "S09", "时间窗口为累进窗口：含起点 now、上界严格递增、两端闭",
+         not problems, "；".join(problems) or "[now, 7] ⊂ [now, 30] ⊂ [now, 90] ⊂ [now, 180] ⊂ [now, +∞)")
 
     text_problems: list[str] = []
     for group, items_ in ((dl.BUDGET, budget), (dl.TIME, windows)):
@@ -343,7 +344,7 @@ def check_artifacts(src: dict[str, Any], dist: Path, results: Results) -> None:
             else:
                 high = item["upper_days"]
                 if high is None:
-                    if "t > now" not in text:
+                    if "t ≥ now" not in text:
                         rule_problems.append(f"{item['code']}: 长期档边界文本异常：{text}")
                     continue
                 parsed = parse_window_rule(text)
@@ -356,8 +357,8 @@ def check_artifacts(src: dict[str, Any], dist: Path, results: Results) -> None:
                     rule_problems.append(f"{item['code']}: 下界开闭标记不符")
                 if parsed["upper_inclusive"] != bool(item["upper_inclusive"]):
                     rule_problems.append(f"{item['code']}: 上界开闭标记不符")
-                if parsed["op_low"] != "<" or parsed["op_high"] != "≤":
-                    rule_problems.append(f"{item['code']}: 比较符号不是 (now, now+Nd]")
+                if parsed["op_low"] != "≤" or parsed["op_high"] != "≤":
+                    rule_problems.append(f"{item['code']}: 比较符号不是 [now, now+Nd]")
     _add(results, "A08", "边界规则文本可解析且与数值/开闭字段一致",
          not rule_problems, "；".join(rule_problems))
 
@@ -405,7 +406,7 @@ def coverage_lines(src: dict[str, Any]) -> list[str]:
         else:
             lines.append(
                 f"覆盖证明（{dl.GROUP_TITLES[group]}）：" + " ∪ ".join(parts)
-                + " = (now, +∞)（累进窗口，后者包含前者）"
+                + " = [now, +∞)（累进窗口，后者包含前者；含起点 now）"
             )
         if group == dl.BUDGET:
             negotiable = [it["code"] for it in dl.items(src, group) if not dl.is_numeric(it, group)]
