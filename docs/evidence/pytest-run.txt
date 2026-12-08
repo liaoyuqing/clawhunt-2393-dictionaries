@@ -3,7 +3,7 @@ platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0 -- C:\Users\Administ
 cachedir: .pytest_cache
 hypothesis profile 'default'
 metadata: {'Python': '3.11.9', 'Platform': 'Windows-10-10.0.26300-SP0', 'Packages': {'pytest': '8.4.2', 'pluggy': '1.7.0'}, 'Plugins': {'hypothesis': '6.170.27', 'asyncio': '1.5.0', 'cov': '6.0.0', 'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0', 'timeout': '2.3.1', 'xdist': '3.6.1', 'schemathesis': '4.35.0', 'Faker': '40.69.0', 'anyio': '4.15.1', 'hydra-core': '1.3.2', 'typeguard': '4.5.2'}, 'JAVA_HOME': 'D:\\dev\\jdk-17.0.20+8'}
-rootdir: E:\AI接单\Clawhunt-5\delivery\work\2393\project
+rootdir: E:\AI接单\Clawhunt-5\delivery\work\2393\run-clean
 configfile: pytest.ini
 testpaths: tests
 plugins: hypothesis-6.170.27, asyncio-1.5.0, cov-6.0.0, html-4.2.0, metadata-3.1.1, playwright-0.10.0, timeout-2.3.1, xdist-3.6.1, schemathesis-4.35.0, Faker-40.69.0, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
@@ -83,7 +83,8 @@ tests/test_source.py::test_sort_orders_are_strictly_increasing PASSED    [ 97%]
 tests/test_source.py::test_names_and_display_text_are_unique PASSED      [ 98%]
 tests/test_source.py::test_budget_tiers_store_no_amounts PASSED          [100%]
 
-============================= 72 passed in 1.16s ==============================
+============================= 72 passed in 1.07s ==============================
 
 # command: python -m pytest -v
+# note: 在无缓存副本中运行（等价干净 clone）
 # exit_code: 0
