@@ -1,4 +1,4 @@
-﻿[预算分档字典]
+[预算分档字典]
   data rows      : md=6  xlsx=6
   md 表头        : 编码 | 名称 | 边界规则 | 展示文案 | 排序值
   xlsx 表头      : 编码 | 名称 | 边界规则 | 展示文案 | 排序值
@@ -21,4 +21,5 @@
   dictionaries.json : 4343 字节  sha256=60a1250af5a4
 
 # command: python scripts/inspect_artifacts.py
+# note: 输出已脱敏（绝对路径→<repo>；platform/metadata/plugins 行已简化）
 # exit_code: 0

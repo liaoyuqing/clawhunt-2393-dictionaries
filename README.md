@@ -134,7 +134,25 @@ python scripts/build_dictionaries.py --check    # 重新生成到临时目录，
 python scripts/validate_dictionaries.py         # 20 项校验，退出码 0/1
 python -m pytest -q                             # 72 项测试
 python scripts/inspect_artifacts.py             # 产物行数/字节数/sha256 摘要
+python scripts/evidence.py                      # 重生成 docs/evidence/ 四份证据（输出已脱敏）
 ```
+
+### 5.1 证据如何生成（可复现同样的脱敏结果）
+
+`docs/evidence/*.txt` 不是手抄的：`python scripts/evidence.py` 会依次执行上面的 pytest / validate / `--check` / inspect 四条命令，
+把 stdout+stderr 经正则脱敏后写入 `docs/evidence/`，并在文件末尾追加 `# command:` 与 `# exit_code:`。
+
+脱敏规则（`scripts/evidence.py` 的 `sanitize()`，复核者可逐条对照）：
+
+| 原始内容 | 脱敏后 |
+| --- | --- |
+| 任意 Windows 绝对路径（`C:\\Users\\...\\python.exe`、`E:\\...\\run-clean`） | `<repo>` |
+| `platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0 -- <python.exe>` | `platform sanitized -- Python 3.11.9 / pytest 8.4.2` |
+| `metadata: {'Platform': ..., 'JAVA_HOME': ...}` 整行 | `metadata: sanitized` |
+| `plugins: hypothesis-..., ...` 长清单 | `plugins: sanitized` |
+| `rootdir: <绝对路径>` | `rootdir: <repo>` |
+
+保留 `72 passed` 与耗时、每条用例的 PASSED 行、以及末尾的命令行与退出码——脱敏只去掉主机环境信息，不改测试结论。
 
 预期输出（本机实测，节选；完整输出见 `docs/evidence/`）：
 

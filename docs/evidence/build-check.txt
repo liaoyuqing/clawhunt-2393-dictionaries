@@ -1,4 +1,4 @@
-﻿[IDENTICAL] budget_tiers.md  单元格逐项一致
+[IDENTICAL] budget_tiers.md  单元格逐项一致
 [IDENTICAL] budget_tiers.xlsx  单元格逐项一致
 [IDENTICAL] time_windows.md  单元格逐项一致
 [IDENTICAL] time_windows.xlsx  单元格逐项一致
@@ -7,4 +7,5 @@
 RESULT: PASS（artifacts/ 与数据源一致，可复现）
 
 # command: python scripts/build_dictionaries.py --check
+# note: 输出已脱敏（绝对路径→<repo>；platform/metadata/plugins 行已简化）
 # exit_code: 0

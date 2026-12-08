@@ -1,4 +1,4 @@
-﻿[PASS] S01 数据源可加载且元信息齐全 —— schema 1.0.0
+[PASS] S01 数据源可加载且元信息齐全 —— schema 1.0.0
 [PASS] S02 编码唯一、符合大写蛇形命名且前缀正确 —— 非法=[] 重复=[] 前缀不符=[]
 [PASS] S03 两组排序值唯一且严格升序
 [PASS] S04 预算分档不少于 6 档 —— 实际 6 档
@@ -27,4 +27,5 @@
 RESULT: PASS
 
 # command: python scripts/validate_dictionaries.py
+# note: 输出已脱敏（绝对路径→<repo>；platform/metadata/plugins 行已简化）
 # exit_code: 0
