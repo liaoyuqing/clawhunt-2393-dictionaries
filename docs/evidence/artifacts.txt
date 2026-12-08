@@ -1,0 +1,24 @@
+﻿[预算分档字典]
+  data rows      : md=6  xlsx=6
+  md 表头        : 编码 | 名称 | 边界规则 | 展示文案 | 排序值
+  xlsx 表头      : 编码 | 名称 | 边界规则 | 展示文案 | 排序值
+  md 元信息      : 8 条
+  xlsx 工作表    : 主表、元数据
+  budget_tiers.md      : 1483 字节  sha256=644f29da1a50
+  budget_tiers.xlsx    : 6927 字节  sha256=c2eb41ba5b84
+[时间窗口字典]
+  data rows      : md=5  xlsx=5
+  md 表头        : 编码 | 名称 | 边界规则 | 展示文案 | 排序值
+  xlsx 表头      : 编码 | 名称 | 边界规则 | 展示文案 | 排序值
+  md 元信息      : 8 条
+  xlsx 工作表    : 主表、元数据
+  time_windows.md      : 1429 字节  sha256=45271a94e9c8
+  time_windows.xlsx    : 6874 字节  sha256=cefce29dddc8
+[dictionaries.json]
+  budget_tiers   : 6 条
+  time_windows   : 5 条
+  schema_version : 1.0.0
+  dictionaries.json : 4343 字节  sha256=60a1250af5a4
+
+# command: python scripts/inspect_artifacts.py
+# exit_code: 0

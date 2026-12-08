@@ -1,0 +1,89 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0 -- C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+metadata: {'Python': '3.11.9', 'Platform': 'Windows-10-10.0.26300-SP0', 'Packages': {'pytest': '8.4.2', 'pluggy': '1.7.0'}, 'Plugins': {'hypothesis': '6.170.27', 'asyncio': '1.5.0', 'cov': '6.0.0', 'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0', 'timeout': '2.3.1', 'xdist': '3.6.1', 'schemathesis': '4.35.0', 'Faker': '40.69.0', 'anyio': '4.15.1', 'hydra-core': '1.3.2', 'typeguard': '4.5.2'}, 'JAVA_HOME': 'D:\\dev\\jdk-17.0.20+8'}
+rootdir: E:\AI接单\Clawhunt-5\delivery\work\2393\project
+configfile: pytest.ini
+testpaths: tests
+plugins: hypothesis-6.170.27, asyncio-1.5.0, cov-6.0.0, html-4.2.0, metadata-3.1.1, playwright-0.10.0, timeout-2.3.1, xdist-3.6.1, schemathesis-4.35.0, Faker-40.69.0, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 72 items
+
+tests/test_artifacts.py::test_all_artifacts_exist PASSED                 [  1%]
+tests/test_artifacts.py::test_headers_are_the_five_columns PASSED        [  2%]
+tests/test_artifacts.py::test_row_counts_match_source PASSED             [  4%]
+tests/test_artifacts.py::test_md_and_xlsx_agree_cell_by_cell PASSED      [  5%]
+tests/test_artifacts.py::test_json_agrees_with_md PASSED                 [  6%]
+tests/test_artifacts.py::test_json_exposes_numeric_bounds_for_backend PASSED [  8%]
+tests/test_artifacts.py::test_metadata_is_identical_in_both_formats PASSED [  9%]
+tests/test_artifacts.py::test_sort_values_in_artifacts_are_strictly_increasing PASSED [ 11%]
+tests/test_artifacts.py::test_dropdown_options_are_sorted_and_unique PASSED [ 12%]
+tests/test_artifacts.py::test_rebuild_reproduces_committed_artifacts PASSED [ 13%]
+tests/test_artifacts.py::test_validator_reports_pass_on_shipped_tree PASSED [ 15%]
+tests/test_artifacts.py::test_workbook_has_metadata_sheet PASSED         [ 16%]
+tests/test_intervals.py::test_budget_intervals_are_left_closed_right_open PASSED [ 18%]
+tests/test_intervals.py::test_budget_chain_has_no_gap_and_no_overlap PASSED [ 19%]
+tests/test_intervals.py::test_budget_starts_at_zero_and_ends_open PASSED [ 20%]
+tests/test_intervals.py::test_every_sample_amount_falls_into_exactly_one_budget_tier PASSED [ 22%]
+tests/test_intervals.py::test_boundary_amounts_belong_to_exactly_one_tier PASSED [ 23%]
+tests/test_intervals.py::test_negative_amount_is_out_of_scope PASSED     [ 25%]
+tests/test_intervals.py::test_negotiable_tier_has_no_numeric_bounds PASSED [ 26%]
+tests/test_intervals.py::test_budget_boundaries_are_integer_cents_and_whole_yuan PASSED [ 27%]
+tests/test_intervals.py::test_budget_boundaries_match_yuan_names PASSED  [ 29%]
+tests/test_intervals.py::test_window_intervals_are_left_open_right_closed PASSED [ 30%]
+tests/test_intervals.py::test_windows_share_the_same_start PASSED        [ 31%]
+tests/test_intervals.py::test_window_uppers_strictly_increase_and_end_open PASSED [ 33%]
+tests/test_intervals.py::test_windows_are_nested PASSED                  [ 34%]
+tests/test_intervals.py::test_each_age_has_one_narrowest_window PASSED   [ 36%]
+tests/test_intervals.py::test_window_days_match_the_five_names PASSED    [ 37%]
+tests/test_intervals.py::test_now_itself_is_not_in_any_window PASSED     [ 38%]
+tests/test_intervals.py::test_window_upper_boundary_is_inclusive[7-expected0] PASSED [ 40%]
+tests/test_intervals.py::test_window_upper_boundary_is_inclusive[30-expected1] PASSED [ 41%]
+tests/test_intervals.py::test_window_upper_boundary_is_inclusive[90-expected2] PASSED [ 43%]
+tests/test_intervals.py::test_window_upper_boundary_is_inclusive[180-expected3] PASSED [ 44%]
+tests/test_intervals.py::test_just_past_the_boundary_drops_to_next_window PASSED [ 45%]
+tests/test_negative.py::test_baseline_is_green PASSED                    [ 47%]
+tests/test_negative.py::test_overlap_is_detected PASSED                  [ 48%]
+tests/test_negative.py::test_gap_is_detected PASSED                      [ 50%]
+tests/test_negative.py::test_double_inclusive_boundary_is_detected PASSED [ 51%]
+tests/test_negative.py::test_open_boundary_pair_is_detected PASSED       [ 52%]
+tests/test_negative.py::test_closed_top_tier_is_detected PASSED          [ 54%]
+tests/test_negative.py::test_missing_negotiable_is_detected PASSED       [ 55%]
+tests/test_negative.py::test_duplicate_sort_order_is_detected PASSED     [ 56%]
+tests/test_negative.py::test_unsorted_sort_order_is_detected PASSED      [ 58%]
+tests/test_negative.py::test_non_whole_yuan_boundary_is_detected PASSED  [ 59%]
+tests/test_negative.py::test_missing_window_is_detected PASSED           [ 61%]
+tests/test_negative.py::test_window_closed_lower_bound_is_detected PASSED [ 62%]
+tests/test_negative.py::test_window_upper_not_increasing_is_detected PASSED [ 63%]
+tests/test_negative.py::test_window_upper_open_is_detected PASSED        [ 65%]
+tests/test_negative.py::test_window_start_not_now_is_detected PASSED     [ 66%]
+tests/test_negative.py::test_duplicate_display_text_is_detected PASSED   [ 68%]
+tests/test_negative.py::test_pipe_in_name_is_detected PASSED             [ 69%]
+tests/test_negative.py::test_cli_exit_code_is_one_on_bad_source PASSED   [ 70%]
+tests/test_negative.py::test_artifact_drift_is_detected PASSED           [ 72%]
+tests/test_negative.py::test_missing_artifact_is_detected PASSED         [ 73%]
+tests/test_rendering.py::test_budget_rule_text_golden PASSED             [ 75%]
+tests/test_rendering.py::test_window_rule_text_golden PASSED             [ 76%]
+tests/test_rendering.py::test_budget_rule_text_parses_back_to_fields PASSED [ 77%]
+tests/test_rendering.py::test_window_rule_text_parses_back_to_fields PASSED [ 79%]
+tests/test_rendering.py::test_rule_texts_are_unique PASSED               [ 80%]
+tests/test_rendering.py::test_amount_display_uses_wan_not_raw_cents PASSED [ 81%]
+tests/test_rendering.py::test_yuan_text[0-0 \u5143] PASSED               [ 83%]
+tests/test_rendering.py::test_yuan_text[1000000-1 \u4e07\u5143] PASSED   [ 84%]
+tests/test_rendering.py::test_yuan_text[5000000-5 \u4e07\u5143] PASSED   [ 86%]
+tests/test_rendering.py::test_yuan_text[50000000-50 \u4e07\u5143] PASSED [ 87%]
+tests/test_source.py::test_metadata_is_complete PASSED                   [ 88%]
+tests/test_source.py::test_budget_has_at_least_six_tiers PASSED          [ 90%]
+tests/test_source.py::test_budget_codes_follow_the_agreed_list PASSED    [ 91%]
+tests/test_source.py::test_window_codes_follow_the_agreed_list PASSED    [ 93%]
+tests/test_source.py::test_codes_are_unique_upper_snake_case PASSED      [ 94%]
+tests/test_source.py::test_codes_carry_group_prefix PASSED               [ 95%]
+tests/test_source.py::test_sort_orders_are_strictly_increasing PASSED    [ 97%]
+tests/test_source.py::test_names_and_display_text_are_unique PASSED      [ 98%]
+tests/test_source.py::test_budget_tiers_store_no_amounts PASSED          [100%]
+
+============================= 72 passed in 1.12s ==============================
+
+# command: python -m pytest -v
+# exit_code: 0

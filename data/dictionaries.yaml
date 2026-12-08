@@ -1,0 +1,113 @@
+# 会员空间平台 · 数据字典（预算分档 / 时间窗口）
+# 本文件是唯一数据源；dist/ 下的 xlsx、md、json 全部由 scripts/build_dictionaries.py 生成，请勿手改产物。
+schema_version: "1.0.0"
+status: "初稿 · Stage i 蓝图与命名"
+currency_unit: "cent"          # 金额一律以「分」存整数
+currency_note: "1 元 = 100 分；1 万元 = 1000000 分"
+display_unit: "wan"            # 展示文案以「万元」为单位
+timezone: "Asia/Shanghai"      # 固定 UTC+8，无夏令时
+timezone_note: "窗口按绝对时长 24h×N 计算，不按日历日；now = 检索时刻"
+time_window_anchor: "now"
+
+# ---- 预算分档：只记分档、不记金额；数值边界一律为「分」的整数，左闭右开，五段首尾相接 ----
+budget_tiers:
+  - code: BUDGET_LT_10K
+    name: "1 万元以下"
+    sort_order: 10
+    lower_cents: 0
+    upper_cents: 1000000
+    lower_inclusive: true
+    upper_inclusive: false
+    display_text: "预算 1 万以下"
+
+  - code: BUDGET_10K_50K
+    name: "1–5 万元"
+    sort_order: 20
+    lower_cents: 1000000
+    upper_cents: 5000000
+    lower_inclusive: true
+    upper_inclusive: false
+    display_text: "预算 1–5 万"
+
+  - code: BUDGET_50K_200K
+    name: "5–20 万元"
+    sort_order: 30
+    lower_cents: 5000000
+    upper_cents: 20000000
+    lower_inclusive: true
+    upper_inclusive: false
+    display_text: "预算 5–20 万"
+
+  - code: BUDGET_200K_500K
+    name: "20–50 万元"
+    sort_order: 40
+    lower_cents: 20000000
+    upper_cents: 50000000
+    lower_inclusive: true
+    upper_inclusive: false
+    display_text: "预算 20–50 万"
+
+  - code: BUDGET_GE_500K
+    name: "50 万元以上"
+    sort_order: 50
+    lower_cents: 50000000
+    upper_cents: null
+    lower_inclusive: true
+    upper_inclusive: false
+    display_text: "预算 50 万以上"
+
+  - code: BUDGET_NEGOTIABLE
+    name: "面议"
+    sort_order: 60
+    lower_cents: null
+    upper_cents: null
+    lower_inclusive: null
+    upper_inclusive: null
+    display_text: "预算面议"
+
+# ---- 时间窗口：累进窗口，同以检索时刻 now 为起点、左开右闭 (now, now+Nd]；后者包含前者 ----
+time_windows:
+  - code: WIN_7D
+    name: "一周内"
+    sort_order: 10
+    lower_days: 0
+    upper_days: 7
+    lower_inclusive: false
+    upper_inclusive: true
+    display_text: "近 7 天"
+
+  - code: WIN_30D
+    name: "一个月内"
+    sort_order: 20
+    lower_days: 0
+    upper_days: 30
+    lower_inclusive: false
+    upper_inclusive: true
+    display_text: "近 30 天"
+
+  - code: WIN_90D
+    name: "三个月内"
+    sort_order: 30
+    lower_days: 0
+    upper_days: 90
+    lower_inclusive: false
+    upper_inclusive: true
+    display_text: "近 90 天"
+
+  - code: WIN_180D
+    name: "半年内"
+    sort_order: 40
+    lower_days: 0
+    upper_days: 180
+    lower_inclusive: false
+    upper_inclusive: true
+    display_text: "近 180 天"
+
+  - code: WIN_LONG_TERM
+    name: "长期"
+    sort_order: 50
+    lower_days: 0
+    upper_days: null
+    lower_inclusive: false
+    upper_inclusive: true   # +∞ 视作闭合，语义上「无截止时刻」
+    display_text: "不限时间（长期有效）"
